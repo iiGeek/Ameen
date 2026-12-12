@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Share2, Trash2 } from "lucide-react";
+import { Check, Share2, Sunset, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,14 +37,18 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
   const [justPrayed, setJustPrayed] = useState(false);
   const prayLock = useRef(false);
 
-  const load = useCallback(async () => {
+  const isOwner = dua?.is_owner === true;
+  const load = useCallback(async (background = false, signal?: AbortSignal) => {
     try {
       const d = await rpc<FullDua | null>("get_dua", { p_token: deviceToken(), p_dua: id });
+      if (signal?.aborted) return;
       if (!d) return setState("missing");
       setDua(d);
       setState("ready");
     } catch (e) {
-      setState(e instanceof RpcError && e.code === "not_found" ? "missing" : "error");
+      if (signal?.aborted) return;
+      if (e instanceof RpcError && e.code === "not_found") setState("missing");
+      else if (!background) setState("error");
     }
   }, [id]);
 
@@ -53,10 +57,29 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
       setState("missing");
       return;
     }
-    load();
-    const iv = setInterval(load, 20000);
-    return () => clearInterval(iv);
+    const controller = new AbortController();
+    void load(false, controller.signal);
+    return () => controller.abort();
   }, [id, load]);
+
+  useEffect(() => {
+    if (!isOwner || state !== "ready") return;
+    const controller = new AbortController();
+    let pending = false;
+    const refresh = async () => {
+      if (pending || document.visibilityState !== "visible") return;
+      pending = true;
+      try { await load(true, controller.signal); }
+      finally { pending = false; }
+    };
+    const interval = window.setInterval(refresh, 4500);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [isOwner, load, state]);
 
   const flash = (m: string) => {
     setToast(m);
@@ -119,7 +142,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
         p_lng: g.lng,
         p_at_maghrib: g.lat != null && g.lng != null ? isMaghribNow(g.lat, g.lng) : false,
       });
-      setTimeout(load, 900);
+      void load(true);
     } catch (e) {
       const code: ErrorCode = e instanceof RpcError ? e.code : "network";
       if (code !== "already_prayed") {
@@ -194,7 +217,17 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
                   <p className="text-[0.88rem] text-ink-2">{plural(t.dua.countries, dua.country_count, locale)}</p>
                 </div>
               </div>
-              {dua.maghrib_count > 0 && <p className="mt-2 text-[0.9rem] text-gold">{fill(t.dua.atMaghrib, { n: formatNumber(dua.maghrib_count, locale) }, locale)}</p>}
+              <div aria-live="polite" aria-atomic="true">
+                {dua.maghrib_count > 0 && (
+                  <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#ffbc8155] bg-[#3c2442] p-4 text-[#ffe5c3]">
+                    <Sunset aria-hidden="true" className="mt-0.5 shrink-0 text-[#ffbe87]" size={20} />
+                    <div>
+                      <p>{locale === "ar" ? "دعا لك شخصٌ قرب غروب مدينته." : "Someone prayed for you around sunset in their city."}</p>
+                      {dua.maghrib_count > 1 && <p className="mt-1 text-sm">{fill(t.dua.atMaghrib, { n: formatNumber(dua.maghrib_count, locale) }, locale)}</p>}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <blockquote lang={dua.lang} dir="auto" className="dua-text mt-6 border-s-2 border-saffron ps-4">{dua.body}</blockquote>
 
