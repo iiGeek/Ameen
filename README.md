@@ -5,7 +5,7 @@
 **ادعُ لغريبٍ عند كلّ غروب**<br>
 *Pray for a stranger at every sunset.*
 
-[**🌐 Try the live app**](https://ameen-saad-84e1.vercel.app/) &nbsp;·&nbsp; [🌙 Ramadan preview](https://ameen-saad-84e1.vercel.app/?ramadan=1) &nbsp;·&nbsp; [BuildGood Ramadan 2026](https://build.launchgood.com/)
+[**🌐 Try the live app**](https://ameen-saad-84e1.vercel.app/) &nbsp;·&nbsp; [🎬 Demo video](https://ameen-saad-84e1.vercel.app/ameen-buildgood-demo.mp4) &nbsp;·&nbsp; [🌙 Ramadan preview](https://ameen-saad-84e1.vercel.app/?ramadan=1) &nbsp;·&nbsp; [BuildGood Ramadan 2026](https://build.launchgood.com/)
 
 [![Ameen’s illustrated sunset homepage](docs/screenshots/home-en.webp)](https://ameen-saad-84e1.vercel.app/)
 
