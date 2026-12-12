@@ -27,7 +27,7 @@ const REASONS = ["inappropriate", "spam", "personal_info", "other"] as const;
 
 export function PrayFlow() {
   const { t, locale } = useLocale();
-  const { city, ready, select } = useSunsetCity();
+  const { city, ready, select, locate, retrying } = useSunsetCity();
   const [featured, setFeatured] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("loading");
@@ -151,7 +151,7 @@ export function PrayFlow() {
         <Link href="/" aria-label={t.pray.home} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-[#f7f1e8]">
           <X size={18} />
         </Link>
-        <SunsetCitySelect city={city} onChange={select} disabled={busy || phase === "loading"} />
+        <SunsetCitySelect city={city} onChange={select} onLocate={locate} locating={retrying} disabled={busy || (ready && phase === "loading")} />
         {phase === "ready" && <p className="scene-kicker">{fill(t.pray.progress, { i: i + 1, n: queue.length }, locale)}</p>}
       </div>
 

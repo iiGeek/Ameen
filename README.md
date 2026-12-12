@@ -15,7 +15,7 @@
 
 For someone going through a difficult time, even asking a friend to pray for them can feel hard. Ameen lets them write a short request and leave their name blank. At iftar, someone else can spend a quiet moment reading their request and making dua for them.
 
-Choose a city to see its sunset countdown. Around sunset, Ameen offers one personal request that is still waiting for its first prayer. Through the rest of the day, the regular queue is available. When someone records a prayer near sunset, the requester can see it on their request page and send a private thank-you.
+Ameen estimates your city automatically and shows its sunset countdown. You can change the city from the homepage or prayer page. When an approximate network location is unavailable, Ameen can use your device location with permission to choose a nearby city. Device coordinates stay in your browser. Around sunset, Ameen offers one personal request that is still waiting for its first prayer. Through the rest of the day, the regular queue is available. When someone records a prayer near sunset, the requester can see it on their request page and send a private thank-you.
 
 > في «آمين»، يمكنك طلب الدعاء دون ذكر اسمك، أو الدعاء لشخصٍ لا تعرفه. وتُظهر الخريطة أين تغرب الشمس حول العالم.
 

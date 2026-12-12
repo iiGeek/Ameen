@@ -11,7 +11,7 @@ const minute = 60_000;
 
 export function PhaseLine() {
   const { locale } = useLocale();
-  const { city, select } = useSunsetCity();
+  const { city, select, locate, retrying } = useSunsetCity();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const update = () => setNow(Date.now());
@@ -41,7 +41,7 @@ export function PhaseLine() {
 
   return (
     <div className="home-sunset" data-warm={duringSunset || approaching ? "true" : undefined}>
-      <SunsetCitySelect city={city} onChange={select} />
+      <SunsetCitySelect city={city} onChange={select} onLocate={locate} locating={retrying} />
       {timing && <p className="home-sunset-time"><Sunset size={16} aria-hidden="true" />{timing}</p>}
     </div>
   );

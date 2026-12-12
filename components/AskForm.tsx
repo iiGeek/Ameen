@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useLocale } from "@/components/LocaleProvider";
+import { useSunsetCity } from "@/components/SunsetCity";
 import { Sheet } from "@/components/Sheet";
 import { CITIES, cityById, cityName, type City } from "@/lib/cities";
 import { getGeo } from "@/lib/geo";
@@ -30,6 +31,7 @@ const ICONS: Record<Category, LucideIcon> = {
 export function AskForm() {
   const { t, locale } = useLocale();
   const router = useRouter();
+  const { city: sunsetCity } = useSunsetCity();
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<Category | null>(null);
   const [name, setName] = useState("");
@@ -57,8 +59,9 @@ export function AskForm() {
     return () => window.removeEventListener("resize", resize);
   }, [body]);
 
-  const place = picked
-    ? cityName(picked, locale)
+  const requestCity = picked ?? sunsetCity;
+  const place = requestCity
+    ? cityName(requestCity, locale)
     : geo
       ? (cityName(cityById(geo.cityId), locale) ?? countryName(geo.country, locale))
       : null;
@@ -85,7 +88,7 @@ export function AskForm() {
     if (isBlocked(text) || isBlocked(name)) return setError("blocked");
     setError(null);
     setSending(true);
-    const city = picked;
+    const city = requestCity;
     try {
       const id = await rpc<string>("ask_dua", {
         p_token: deviceToken(),
