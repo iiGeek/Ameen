@@ -50,7 +50,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The default configuration connects to the shared live database. To test submissions or other writes locally, use a separate Supabase project. Fill in [`.env.example`](.env.example) as `.env.local` and apply the [migrations](supabase/migrations) in order. Deployments upgrading from the original release should apply `0003_sunset_requests.sql` and `0004_gratitude.sql` to enable sunset matching and thank-you notes.
+Open [localhost:3000](http://localhost:3000). The default configuration connects to the shared live database. To test submissions or other writes locally, use a separate Supabase project. Fill in [`.env.example`](.env.example) as `.env.local` and apply the [migrations](supabase/migrations) in order. Deployments upgrading from the original release should apply `20261212142700_sunset_requests.sql` and `20261212142800_gratitude.sql` to enable sunset matching and thank-you notes.
 
 ```sh
 pnpm test
