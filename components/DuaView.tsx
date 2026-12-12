@@ -9,6 +9,7 @@ import { CountUp } from "@/components/CountUp";
 import { DuaCard, placeOf } from "@/components/DuaCard";
 import { useSunsetCity } from "@/components/SunsetCity";
 import { Scene } from "@/components/Scene";
+import { GratitudeNote } from "@/components/GratitudeNote";
 import { HoldButton } from "@/components/HoldButton";
 import { LogoMark } from "@/components/Logo";
 import { Splash } from "@/components/Splash";
@@ -266,6 +267,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
                   <Trash2 size={16} />
                 </button>
               </div>
+              {dua.prayer_count > 0 && !dua.is_general && dua.status !== "hidden" && <GratitudeNote key={id} id={id} owner prayed={false} />}
               <p className="mt-5 text-[0.82rem] text-ink-2">{t.dua.deviceNote}</p>
             </div>
           ) : (
@@ -280,6 +282,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
               </p>
               <DuaCard dua={dua} showVerse={false} />
               <VerseBlock category={dua.category} />
+              {(dua.prayed || justPrayed) && <GratitudeNote key={id} id={id} owner={false} prayed />}
               <div className="flex flex-col items-stretch gap-3">
                 {answered ? (
                   <p className="text-center font-arabic text-[1.6rem] text-[#1f6b56]">{t.dua.alhamdulillah}</p>

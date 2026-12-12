@@ -9,11 +9,12 @@ import { LogoMark } from "@/components/Logo";
 import { Splash } from "@/components/Splash";
 import { useLocale } from "@/components/LocaleProvider";
 import { formatNumber, plural, relativeTime, type Category } from "@/lib/i18n";
+import { gratitude, type Gratitude } from "@/lib/gratitude";
 import { deviceToken } from "@/lib/identity";
 import { rpc } from "@/lib/supabase";
 
 type Asked = { id: string; category: Category; body: string; prayer_count: number; country_count: number; status: string; created_at: string };
-type Prayed = { id: string; category: Category; body: string; display_name: string | null; city_id: string | null; country: string | null; status: string; is_general: boolean; prayed_at: string };
+type Prayed = { id: string; category: Category; body: string; display_name: string | null; city_id: string | null; country: string | null; status: string; is_general: boolean; gratitude?: Gratitude | null; prayed_at: string };
 type Mine = { asked: Asked[]; prayed: Prayed[]; prayed_today: number; countries_today: number };
 
 export function MineView() {
@@ -81,6 +82,7 @@ export function MineView() {
             return (
               <Link key={d.id + d.prayed_at} href={`/d/${d.id}`} className="block rounded-[24px] border border-white/15 bg-black/30 p-5 text-[#f7f1e8]">
                 <p dir="auto" className="line-clamp-2 text-[1.02rem]">{d.body}</p>
+                {d.gratitude && <p className="mt-2 text-sm text-[#ffd1a6]">{gratitude[d.gratitude][locale]}</p>}
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.82rem] text-ink-2">
                   <span><bdi>{d.is_general ? t.card.general : d.display_name || t.card.stranger}{place ? ` · ${place}` : ""}</bdi></span>
                   <span><bdi>{relativeTime(d.prayed_at, locale)}</bdi></span>
