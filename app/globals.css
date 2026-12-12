@@ -1133,3 +1133,32 @@ html[lang="en"] .title-light { font-style: italic; }
 @media (min-aspect-ratio: 5/2) {
   .bay-frame { top: 50%; translate: 0 -43%; }
 }
+
+.home-sunset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .2rem .75rem;
+  margin: 1rem auto 0;
+  color: #fff1da;
+}
+.home-sunset select { background: #18132ed9; }
+.home-sunset-time { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; }
+.home-sunset-time svg { flex: none; color: #ffc78c; }
+.bay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 32% 50%, #ff862a3d, transparent 62%);
+  mix-blend-mode: screen;
+  transition: opacity 2s ease;
+}
+.bay-home:has(.home-sunset[data-warm]) .bay::before { opacity: 1; }
+@media (max-height: 32rem) and (min-aspect-ratio: 7/5) {
+  .home-sunset { margin-top: .4rem; }
+  .home-sunset select { min-height: 2.75rem; }
+}
