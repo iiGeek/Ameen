@@ -73,7 +73,7 @@ export function HoldButton({ label, holdingLabel, doneLabel, doneSub, duration =
       fired.current = false;
       setProgress(0);
     }
-  }, [done]);
+  }, [done, disabled]);
 
   const shown = done ? 1 : progress;
   return (
@@ -100,9 +100,11 @@ export function HoldButton({ label, holdingLabel, doneLabel, doneSub, duration =
         if (e.key === " " || e.key === "Enter") stop();
       }}
       data-done={done || undefined}
+      aria-busy={disabled && !done ? true : undefined}
       className="cta hold-action relative flex min-h-16 w-full touch-none items-center justify-center overflow-hidden select-none disabled:opacity-50"
     >
       <span className="hold-fill" style={{ transform: `scaleY(${shown})` }} aria-hidden="true" />
+      {done && <span aria-hidden="true" className="prayer-halo" />}
       <span className="relative text-center text-[1.02rem] font-semibold text-[#2a1208]">
         {done ? (
           <span className="flex flex-col leading-tight">
@@ -115,8 +117,8 @@ export function HoldButton({ label, holdingLabel, doneLabel, doneSub, duration =
           label
         )}
       </span>
-      <span id={described} className="sr-only">
-        {label}
+      <span id={described} className="sr-only" aria-live="polite">
+        {done ? doneLabel : label}
       </span>
     </button>
   );

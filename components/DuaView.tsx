@@ -35,6 +35,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
   const [confirm, setConfirm] = useState<"answer" | "delete" | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [justPrayed, setJustPrayed] = useState(false);
+  const [praying, setPraying] = useState(false);
   const prayLock = useRef(false);
 
   const isOwner = dua?.is_owner === true;
@@ -130,7 +131,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
   const pray = async () => {
     if (!dua || prayLock.current) return;
     prayLock.current = true;
-    setJustPrayed(true);
+    setPraying(true);
     const g = city ? { ...city, cityId: city.id } : await getGeo();
     try {
       await rpc("pray_for", {
@@ -142,14 +143,19 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
         p_lng: g.lng,
         p_at_maghrib: g.lat != null && g.lng != null ? isMaghribNow(g.lat, g.lng) : false,
       });
+      setJustPrayed(true);
       void load(true);
     } catch (e) {
       const code: ErrorCode = e instanceof RpcError ? e.code : "network";
-      if (code !== "already_prayed") {
+      if (code === "already_prayed") {
+        setJustPrayed(true);
+        void load(true);
+      } else {
         prayLock.current = false;
-        setJustPrayed(false);
         flash(t.errors[code]);
       }
+    } finally {
+      setPraying(false);
     }
   };
 
@@ -286,12 +292,13 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
                     doneLabel={t.pray.ameen}
                     doneSub={t.pray.ameenSub}
                     done={justPrayed}
+                    disabled={praying}
                     duration={reduced ? 900 : 1800}
                     onComplete={pray}
                   />
                 )}
                 {!answered && !dua.prayed && (
-                  <button type="button" onClick={pray} disabled={justPrayed} className="min-h-11 text-[0.88rem] text-gold disabled:opacity-40">{t.pray.tap}</button>
+                  <button type="button" onClick={pray} disabled={justPrayed || praying} className="min-h-11 text-[0.88rem] text-gold disabled:opacity-40">{t.pray.tap}</button>
                 )}
                 <Link href="/ask" className="text-center text-[0.9rem] text-ink-2">{t.pray.askToo}</Link>
               </div>

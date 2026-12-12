@@ -1162,3 +1162,30 @@ html[lang="en"] .title-light { font-style: italic; }
   .home-sunset { margin-top: .4rem; }
   .home-sunset select { min-height: 2.75rem; }
 }
+
+.prayer-panel {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #e8cdff32;
+  border-radius: 1.6rem;
+  background: linear-gradient(160deg, #251942d9, #100d25f2);
+  box-shadow: 0 1.25rem 4rem #08061577;
+}
+.hold-action[data-done] { opacity: 1; isolation: isolate; }
+.prayer-halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #fffdeb, #ffe2a8 30%, transparent 72%);
+  animation: prayer-light 1.35s cubic-bezier(.2,.85,.2,1) both;
+}
+@keyframes prayer-light {
+  0% { opacity: .2; transform: scale(.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bay-inner[data-scene="pray"] .scene-art img { animation: prayer-scene-in .7s ease-out both; }
+  @keyframes prayer-scene-in {
+    from { opacity: 0; transform: scale(1.025); }
+    to { opacity: 1; transform: none; }
+  }
+}

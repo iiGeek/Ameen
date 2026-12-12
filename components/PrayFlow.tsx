@@ -84,7 +84,6 @@ export function PrayFlow() {
     if (!dua || lock.current) return;
     lock.current = true;
     setBusy(true);
-    setPrayedNow(true);
     const g = city ? { ...city, cityId: city.id } : geo.current;
     try {
       const res = await rpc<{ prayer_count: number; country_count: number }>("pray_for", {
@@ -108,6 +107,7 @@ export function PrayFlow() {
         return;
       }
     }
+    setPrayedNow(true);
     setTimeout(() => {
       setBusy(false);
       next();
@@ -168,8 +168,9 @@ export function PrayFlow() {
         <AnimatePresence mode="wait">
           <motion.div
             key={dua.id}
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            className="prayer-panel"
+            initial={reduced ? false : { opacity: 0, y: 18, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? undefined : { opacity: 0, y: -10 }}
             transition={{ duration: 0.4 }}
           >
@@ -186,13 +187,10 @@ export function PrayFlow() {
                 doneLabel={t.pray.ameen}
                 doneSub={t.pray.ameenSub}
                 done={prayedNow}
-                disabled={busy && !prayedNow}
+                disabled={busy}
                 duration={reduced ? 900 : 1800}
                 onComplete={onPray}
               />
-              {prayedNow && (
-                <p role="status" className="mt-3 font-arabic text-[1.6rem] text-[#f6e2b8]">{t.pray.ameenSub}</p>
-              )}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between">
               <button type="button" onClick={() => setReportOpen(true)} disabled={busy} className="inline-flex h-11 items-center gap-2 text-[0.88rem] text-[#f7f1e8] disabled:opacity-40">
