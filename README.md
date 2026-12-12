@@ -15,7 +15,7 @@
 
 For someone going through a difficult time, even asking a friend to pray for them can feel hard. Ameen lets them write a short request and leave their name blank. At iftar, someone else can spend a quiet moment reading their request and making dua for them.
 
-The sunset gives the experience its rhythm. An interactive map shows where the sun is setting, and request authors can see how many people recorded a dua near their own local sunset. Personal requests with fewer recorded prayers take priority in the queue throughout the day.
+Choose a city to see its sunset countdown. Around sunset, Ameen offers one personal request that is still waiting for its first prayer. Through the rest of the day, the regular queue is available. When someone records a prayer near sunset, the requester can see it on their request page and send a private thank-you.
 
 > في «آمين»، يمكنك طلب الدعاء دون ذكر اسمك، أو الدعاء لشخصٍ لا تعرفه. وتُظهر الخريطة أين تغرب الشمس حول العالم.
 
@@ -33,6 +33,8 @@ The sunset gives the experience its rhythm. An interactive map shows where the s
 
 ## ✨ Try it in a minute
 
+Open the **dua journey** from the homepage or visit `/demo`. The interactive demo uses sample data from Riyadh and London and lets you move the clock forward to try the sunset flow. It keeps all demo activity in the page.
+
 1. **Pray for someone.** Open **Start praying**, read a request, and hold the button after making dua.
 2. **Try the request form.** Pick a category and play the recitation or open the source for its Quran verse. Submitted requests are visible to other visitors. To see a request you’ve submitted, open **My duas** in the same browser.
 3. **Explore the sunset.** Open the map icon, pick a city, and move the time slider. The gold line marks sunset. Switch to **Prayers** to see approximate activity from the last 48 hours when available.
@@ -48,7 +50,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The default configuration connects to the shared live database. To test submissions or other writes locally, use a separate Supabase project. Fill in [`.env.example`](.env.example) as `.env.local` and apply the [migrations](supabase/migrations) in order.
+Open [localhost:3000](http://localhost:3000). The default configuration connects to the shared live database. To test submissions or other writes locally, use a separate Supabase project. Fill in [`.env.example`](.env.example) as `.env.local` and apply the [migrations](supabase/migrations) in order. Deployments upgrading from the original release should apply `0003_sunset_requests.sql` and `0004_gratitude.sql` to enable sunset matching and thank-you notes.
 
 ```sh
 pnpm test

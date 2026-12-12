@@ -8,10 +8,12 @@ export function Scene({
   name,
   children,
   priority = false,
+  wide = false,
 }: {
   name: "hero" | "night" | "pray" | "ask";
   children: React.ReactNode;
   priority?: boolean;
+  wide?: boolean;
 }) {
   const art = useRef<HTMLImageElement>(null);
   const [waiting, setWaiting] = useState(false);
@@ -48,7 +50,7 @@ export function Scene({
       </picture>
       <div className="scene-scrim" />
       {waiting && <Splash />}
-      <div className="scene-copy">{children}</div>
+      <div className={wide ? "scene-copy scene-copy-wide" : "scene-copy"}>{children}</div>
     </section>
   );
 }

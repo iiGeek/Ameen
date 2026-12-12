@@ -51,7 +51,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       <section className="map-home" id="sunset-map">
         <SunsetMap />
       </section>
-      <section className="home-verse"><VerseBlock category="other" night /></section>
+      <section className="home-verse">
+        <VerseBlock category="other" night />
+        <div className="mx-auto mt-6 text-center">
+          <Link href="/demo" className="btn-ghost">{locale === "ar" ? "جرّب رحلة دعاء" : "Try the dua journey"}</Link>
+        </div>
+      </section>
       <figure className="hadith">
         <p>{t.home.hadithIntro}</p>
         <blockquote lang={locale}>{t.home.hadith}</blockquote>
