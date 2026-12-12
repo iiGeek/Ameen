@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CountUp } from "@/components/CountUp";
 import { DuaCard, placeOf } from "@/components/DuaCard";
+import { useSunsetCity } from "@/components/SunsetCity";
 import { Scene } from "@/components/Scene";
 import { HoldButton } from "@/components/HoldButton";
 import { LogoMark } from "@/components/Logo";
@@ -26,6 +27,7 @@ import type { FullDua } from "@/lib/types";
 
 export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
   const { t, locale } = useLocale();
+  const { city } = useSunsetCity();
   const reduced = useReducedMotion();
   const router = useRouter();
   const [dua, setDua] = useState<FullDua | null>(null);
@@ -106,7 +108,7 @@ export function DuaView({ id, isNew }: { id: string; isNew: boolean }) {
     if (!dua || prayLock.current) return;
     prayLock.current = true;
     setJustPrayed(true);
-    const g = await getGeo();
+    const g = city ? { ...city, cityId: city.id } : await getGeo();
     try {
       await rpc("pray_for", {
         p_token: deviceToken(),

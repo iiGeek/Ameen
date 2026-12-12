@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { placeOf } from "@/components/DuaCard";
 import { HoldButton } from "@/components/HoldButton";
+import { SunsetCitySelect, useSunsetCity } from "@/components/SunsetCity";
 import { Scene } from "@/components/Scene";
 import { Splash } from "@/components/Splash";
 import { useLocale } from "@/components/LocaleProvider";
@@ -26,6 +27,8 @@ const REASONS = ["inappropriate", "spam", "personal_info", "other"] as const;
 
 export function PrayFlow() {
   const { t, locale } = useLocale();
+  const { city, ready, select } = useSunsetCity();
+  const [featured, setFeatured] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("loading");
   const [queue, setQueue] = useState<QueueDua[]>([]);
@@ -38,18 +41,30 @@ export function PrayFlow() {
   const geo = useRef<Geo>({ lat: null, lng: null, country: null, cityId: null });
   const lock = useRef(false);
 
-  const load = useCallback(() => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     setPhase("loading");
-    getGeo().then((g) => (geo.current = g));
-    rpc<QueueDua[]>("get_queue", { p_token: deviceToken(), p_limit: 8 })
-      .then((rows) => {
-        setQueue(rows ?? []);
-        setI(0);
-        setPhase(rows?.length ? "ready" : "done");
-      })
-      .catch(() => setPhase("error"));
-  }, []);
-  useEffect(load, [load]);
+    void getGeo().then((g) => { geo.current = g; });
+    const token = deviceToken();
+    const [regular, sunset] = await Promise.allSettled([
+      rpc<QueueDua[]>("get_queue", { p_token: token, p_limit: 8 }),
+      city ? rpc<QueueDua | null>("get_sunset_request", { p_token: token, p_city: city.id }) : null,
+    ]);
+    if (signal?.aborted) return;
+    const first = sunset.status === "fulfilled" ? sunset.value : null;
+    if (regular.status === "rejected" && !first) return setPhase("error");
+    const rows = regular.status === "fulfilled" ? regular.value ?? [] : [];
+    const list = first ? [first, ...rows.filter((row) => row.id !== first.id)] : rows;
+    setFeatured(first?.id ?? null);
+    setQueue(list);
+    setI(0);
+    setPhase(list.length ? "ready" : "done");
+  }, [city]);
+  useEffect(() => {
+    if (!ready) return;
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
+  }, [load, ready]);
 
   const dua = queue[i];
 
@@ -70,7 +85,7 @@ export function PrayFlow() {
     lock.current = true;
     setBusy(true);
     setPrayedNow(true);
-    const g = geo.current;
+    const g = city ? { ...city, cityId: city.id } : geo.current;
     try {
       const res = await rpc<{ prayer_count: number; country_count: number }>("pray_for", {
         p_token: deviceToken(),
@@ -97,7 +112,7 @@ export function PrayFlow() {
       setBusy(false);
       next();
     }, reduced ? 400 : 1500);
-  }, [dua, i, next, reduced, t.errors]);
+  }, [city, dua, i, next, reduced, t.errors]);
 
   const onReport = async (reason: (typeof REASONS)[number]) => {
     if (!dua) return;
@@ -136,6 +151,7 @@ export function PrayFlow() {
         <Link href="/" aria-label={t.pray.home} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-[#f7f1e8]">
           <X size={18} />
         </Link>
+        <SunsetCitySelect city={city} onChange={select} disabled={busy || phase === "loading"} />
         {phase === "ready" && <p className="scene-kicker">{fill(t.pray.progress, { i: i + 1, n: queue.length }, locale)}</p>}
       </div>
 
@@ -144,7 +160,7 @@ export function PrayFlow() {
       {phase === "error" && (
         <div>
           <p className="scene-title text-[2rem]">{t.pray.error}</p>
-          <button type="button" onClick={load} className="cta mt-6 w-full max-w-xs">{t.pray.retry}</button>
+          <button type="button" onClick={() => void load()} className="cta mt-6 w-full max-w-xs">{t.pray.retry}</button>
         </div>
       )}
 
@@ -157,6 +173,9 @@ export function PrayFlow() {
             exit={reduced ? undefined : { opacity: 0, y: -10 }}
             transition={{ duration: 0.4 }}
           >
+            {dua.id === featured && (
+              <p className="mb-3 text-sm text-[#ffca99]">{locale === "ar" ? "دعاء عند غروب مدينتك" : "A dua for your sunset"}</p>
+            )}
             <p className="scene-kicker">{t.cat[dua.category]}{placeOf(dua, locale) ? ` · ${placeOf(dua, locale)}` : ""}</p>
             <p lang={bodyLang} dir="auto" className={`scene-dua ${bodyLang === "ar" ? "font-arabic" : ""}`}>{body}</p>
             <VerseBlock category={dua.category} night compact />
@@ -194,7 +213,7 @@ export function PrayFlow() {
           <div className="mt-6 flex flex-col items-center gap-2">
             {count > 0 && <button type="button" onClick={saveCard} className="cta w-full max-w-xs">{t.dua.saveCard}</button>}
             <Link href="/ask" className={count > 0 ? "btn-ghost w-full max-w-xs" : "cta w-full max-w-xs"}>{t.pray.askToo}</Link>
-            <button type="button" onClick={load} className="quiet-link">{t.home.pray}</button>
+            <button type="button" onClick={() => void load()} className="quiet-link">{t.home.pray}</button>
           </div>
         </div>
       )}
